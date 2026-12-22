@@ -31,8 +31,21 @@ margin-top:30px; padding-top:15px; border-top:1px solid var(--border); font-size
     
     
     @media print{ body{ background:#fff; } .actions{ display:none; } .card, .header{ box-shadow:none; } input{ border:0; } 
-      .header{ color:#000; background:#fff; } .readonly{ background:#fff !important; } } </style> </head> <body> <div class="container">
-       <div class="header"> <h1>حساب ساعات الهيئة المعاونة - قسم الفيزياء</h1> </div> <div class="card">
+      .header{ color:#000; background:#fff; } .readonly{ background:#fff !important; } } </style> </head> <body>
+<div id="semesterChooser" class="container" style="max-width:850px; margin:9vh auto;">
+  <div class="header"><h1>حساب ساعات الهيئة المعاونة - قسم الفيزياء</h1><p>اختر الترم لفتح الحاسبة الخاصة به</p></div>
+  <div class="card" style="text-align:center; padding:35px 20px;">
+    <h2 style="color:var(--primary); margin-top:0;">اختر الترم الدراسي</h2>
+    <p>سيتم تحميل بيانات الترم الذي تختاره</p>
+    <button onclick="selectSemester(1)" style="font-size:20px; padding:15px 35px;">الترم الأول</button>
+    <button onclick="selectSemester(2)" style="font-size:20px; padding:15px 35px;">الترم الثاني</button>
+  </div>
+</div>
+<div id="calcApp" style="display:none;">
+<div class="container">
+       <div class="header"> <h1>حساب ساعات الهيئة المعاونة - قسم الفيزياء</h1><p id="semesterTitle"></p> </div>
+<div class="actions"><button class="reset" onclick="backToSemester()">العودة لاختيار الترم</button></div>
+<div class="card">
 
   
   <div class="table-wrap">
@@ -165,8 +178,7 @@ margin-top:30px; padding-top:15px; border-top:1px solid var(--border); font-size
 
 </div> </div> <script> 
   
-  const rows = 
-    [ { level:"المستوى الأول - ترم أول", lab:"ف101", e:25, f:2, g:4 }, 
+  const rowsFirst = [ { level:"المستوى الأول - ترم أول", lab:"ف101", e:25, f:2, g:4 }, 
      { level:"المستوى الأول - ترم ثاني", lab:"ف102", e:0, f:2, g:4 }, 
      { level:"المستوى الثاني - ترم أول", lab:"ف201", e:10, f:4, g:4 }, 
      { level:"المستوى الثاني - ترم ثاني", lab:"ف202", e:0, f:4, g:4 }, 
@@ -182,8 +194,37 @@ margin-top:30px; padding-top:15px; border-top:1px solid var(--border); font-size
      { level:"كمبيوتر - منفرد", lab:"ف247", e:1, f:2, g:2 },
      { level:"السكاشن", lab:"-", e:42, f:2, g:1 }, 
      { level:"الإرشاد الأكاديمي", lab:"-", e:1, f:2, g:11 } ];
+  const rowsSecond = [ { level:"المستوى الأول - ترم أول", lab:"ف101", e:0, f:2, g:4 }, 
+     { level:"المستوى الأول - ترم ثاني", lab:"ف102", e:25, f:2, g:4 }, 
+     { level:"المستوى الثاني - ترم أول", lab:"ف201", e:0, f:4, g:4 }, 
+     { level:"المستوى الثاني - ترم ثاني", lab:"ف202", e:10, f:4, g:4 }, 
+     { level:"المستوى الثالث - منفرد ترم أول", lab:"ف303", e:0, f:6, g:3 }, 
+     { level:"المستوى الثالث - مزدوج ترم أول", lab:"ف301", e:0, f:4, g:3 }, 
+     { level:"المستوى الثالث - منفرد ترم ثاني", lab:"ف304", e:1, f:6, g:3 },
+     { level:"المستوى الثالث - مزدوج ترم ثاني", lab:"ف302", e:8, f:4, g:3 }, 
+     { level:"المستوى الرابع - سوليد منفرد", lab:"ف403", e:0, f:6, g:2 }, 
+     { level:"المستوى الرابع - نووية منفرد", lab:"ف404", e:1, f:6, g:2 }, 
+     { level:"المستوى الرابع - سوليد مزدوج", lab:"ف402", e:3, f:4, g:2 }, 
+     { level:"المستوى الرابع - نووية مزدوج", lab:"ف401", e:3, f:4, g:2 },
+     { level:"++C", lab:"ف245", e:4, f:2, g:2 }, 
+     { level:"كمبيوتر - منفرد", lab:"ف247", e:0, f:2, g:2 },
+     { level:"السكاشن", lab:"-", e:42, f:2, g:1 }, 
+     { level:"الإرشاد الأكاديمي", lab:"-", e:1, f:2, g:11 } ];
+  let rows = [];
   
-  const original = JSON.parse(JSON.stringify(rows)); 
+  let original = [];
+  function selectSemester(term){
+    rows = JSON.parse(JSON.stringify(term === 1 ? rowsFirst : rowsSecond));
+    original = JSON.parse(JSON.stringify(rows));
+    document.getElementById("semesterTitle").textContent = term === 1 ? "الترم الأول" : "الترم الثاني";
+    document.getElementById("semesterChooser").style.display = "none";
+    document.getElementById("calcApp").style.display = "block";
+    build();
+  }
+  function backToSemester(){
+    document.getElementById("calcApp").style.display = "none";
+    document.getElementById("semesterChooser").style.display = "block";
+  } 
   function build(){ const tbody = document.getElementById("tbody"); tbody.innerHTML = ""; 
   rows.forEach((r,i)=>{ const tr = document.createElement("tr"); if(r.level){ tr.className = "group"; } 
   tr.innerHTML = ` <td> ${r.level} </td> <td> ${r.lab} </td> 
@@ -211,4 +252,4 @@ margin-top:30px; padding-top:15px; border-top:1px solid var(--border); font-size
   document.getElementById("roundedInput") .value = 22; 
   
   build(); }
-  build(); </script> </body> </html>
+  </script> </body> </html>
